@@ -15,6 +15,7 @@ const ui = {
   c2Name: document.getElementById("char2-name"),
   vote1:  document.getElementById("vote1"),
   vote2:  document.getElementById("vote2"),
+  cards: document.querySelectorAll(".card")
 };
 
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
@@ -23,6 +24,12 @@ ui.game.before(ui.status);
 
 const votes = [ui.vote1, ui.vote2];
 const setStatus = t => ui.status.textContent = t;
+const setButtons = on => votes.forEach(b => b.disabled =  !on);
+const clearStyles = () => ui.cards.forEach(c => c.classList.remove("win", "dim"));
+const highlightWin = win => ui.cards.forEach((c,i) => {
+  c.classList.toggle('win', i===win);
+  c.classList.toggle('dim', i!==win);
+});
 
 function getPair() {
  const i = state.index * 2;
@@ -33,6 +40,8 @@ function showPair() {
  const [a, b] = getPair();
  ui.c1Img.src = a.img; ui.c1Name.textContent = a.name;
  ui.c2Img.src = b.img; ui.c2Name.textContent = b.name;
+ setButtons(true);
+ clearStyles();
  setStatus(state.round.length === 2 ? "Final Round" : `Round ${state.roundNumber}`);
 }
 
@@ -40,6 +49,16 @@ function vote(side) {
  const [a, b] = getPair();
  const picked = side === 0 ? a : b;
  setStatus(`You picked ${picked.name}!`);
+ highlightWin(side);
+ setButtons(false);
+ setTimeout(() => {
+  const nextIndex = state.index + 1;
+  if(nextIndex * 2 < state.round.length) {
+    state.index = nextIndex; showPair();
+  }else {
+    showPair();
+  }
+ }, 700);
 }
 
 votes.forEach((btn, i) => btn.addEventListener("click", () => vote(i)));
